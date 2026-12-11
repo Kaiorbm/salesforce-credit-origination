@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Days_Overdue__c</fullName>
+    <description>Days past due. Zero when paid or not yet due.</description>
+    <formula
+  >IF(OR(ISPICKVAL(Status__c, 'Paid'), ISPICKVAL(Status__c, 'Cancelled')), 0, MAX(0, TODAY() - Due_Date__c))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Days Overdue</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <type>Number</type>
+</CustomField>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Score_Range</fullName>
+    <active>true</active>
+    <description>Bureau scores are always between 0 and 1000.</description>
+    <errorConditionFormula
+  >AND(NOT($Permission.Bypass_Validation_Rules), NOT(ISBLANK(Score__c)), OR(Score__c &lt; 0, Score__c &gt; 1000))</errorConditionFormula>
+    <errorDisplayField>Score__c</errorDisplayField>
+    <errorMessage>Score must be between 0 and 1000.</errorMessage>
+</ValidationRule>

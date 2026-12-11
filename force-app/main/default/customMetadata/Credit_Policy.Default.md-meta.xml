@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+>
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>Min_Score__c</field>
+        <value xsi:type="xsd:double">700</value>
+    </values>
+    <values>
+        <field>Manual_Review_Min_Score__c</field>
+        <value xsi:type="xsd:double">550</value>
+    </values>
+    <values>
+        <field>Max_Debt_To_Income__c</field>
+        <value xsi:type="xsd:double">35</value>
+    </values>
+    <values>
+        <field>Max_Income_Multiple__c</field>
+        <value xsi:type="xsd:double">20</value>
+    </values>
+    <values>
+        <field>Min_Amount__c</field>
+        <value xsi:type="xsd:double">1000</value>
+    </values>
+    <values>
+        <field>Max_Amount__c</field>
+        <value xsi:type="xsd:double">500000</value>
+    </values>
+    <values>
+        <field>Min_Term_Months__c</field>
+        <value xsi:type="xsd:double">6</value>
+    </values>
+    <values>
+        <field>Max_Term_Months__c</field>
+        <value xsi:type="xsd:double">120</value>
+    </values>
+    <values>
+        <field>Default_Monthly_Rate__c</field>
+        <value xsi:type="xsd:double">1.99</value>
+    </values>
+</CustomMetadata>

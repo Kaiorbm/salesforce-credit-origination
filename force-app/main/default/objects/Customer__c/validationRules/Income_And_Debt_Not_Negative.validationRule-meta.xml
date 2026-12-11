@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Income_And_Debt_Not_Negative</fullName>
+    <active>true</active>
+    <description>Income and debt must be zero or positive.</description>
+    <errorConditionFormula
+  >AND(NOT($Permission.Bypass_Validation_Rules), OR(Monthly_Income__c &lt; 0, Monthly_Debt__c &lt; 0))</errorConditionFormula>
+    <errorMessage
+  >Monthly income and monthly debt cannot be negative.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Paid_Requires_Paid_On</fullName>
+    <active>true</active>
+    <description
+  >A paid installment needs a payment date (the trigger defaults it, this protects API loads).</description>
+    <errorConditionFormula
+  >AND(NOT($Permission.Bypass_Validation_Rules), ISPICKVAL(Status__c, 'Paid'), ISBLANK(Paid_On__c))</errorConditionFormula>
+    <errorDisplayField>Paid_On__c</errorDisplayField>
+    <errorMessage>Paid installments must have a Paid On date.</errorMessage>
+</ValidationRule>

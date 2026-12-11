@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Locked_After_Disbursement</fullName>
+    <active>true</active>
+    <description
+  >Financial terms are immutable once money has left the bank.</description>
+    <errorConditionFormula
+  >AND(NOT($Permission.Bypass_Validation_Rules), ISPICKVAL(PRIORVALUE(Status__c), 'Disbursed'), OR(ISCHANGED(Requested_Amount__c), ISCHANGED(Approved_Amount__c), ISCHANGED(Term_Months__c), ISCHANGED(Monthly_Interest_Rate__c), ISCHANGED(Amortization_Method__c)))</errorConditionFormula>
+    <errorMessage
+  >Financial terms cannot be changed after disbursement.</errorMessage>
+</ValidationRule>

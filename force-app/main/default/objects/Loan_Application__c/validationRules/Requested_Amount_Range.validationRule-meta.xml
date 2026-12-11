@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Requested_Amount_Range</fullName>
+    <active>true</active>
+    <description
+  >Hard product limits. Finer limits live in Credit_Policy__mdt.</description>
+    <errorConditionFormula
+  >AND(NOT($Permission.Bypass_Validation_Rules), OR(Requested_Amount__c &lt;= 0, Requested_Amount__c &gt; 1000000))</errorConditionFormula>
+    <errorDisplayField>Requested_Amount__c</errorDisplayField>
+    <errorMessage
+  >Requested amount must be greater than 0 and at most 1,000,000.</errorMessage>
+</ValidationRule>
