@@ -1,0 +1,21 @@
+### Create a loan application through the inbound REST API (VS Code REST Client format)
+# Get a token with: sf org display --target-org <alias> --verbose
+@instance = https://YOUR-DOMAIN.my.salesforce.com
+@token = REPLACE_WITH_ACCESS_TOKEN
+
+POST {{instance}}/services/apexrest/loan-applications/v1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "externalReference": "PARTNER-000123",
+  "customerDocument": "111.222.333-44",
+  "requestedAmount": 15000,
+  "termMonths": 24,
+  "amortizationMethod": "PRICE",
+  "purpose": "Vehicle"
+}
+
+### Read it back
+GET {{instance}}/services/apexrest/loan-applications/v1/PARTNER-000123
+Authorization: Bearer {{token}}

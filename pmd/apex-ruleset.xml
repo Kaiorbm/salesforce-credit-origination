@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ruleset
+  name="Credit Origination Apex Rules"
+  xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd"
+>
+    <description>
+        Opinionated PMD rules for this project. Security and performance rules are errors;
+        style/design rules are tuned to the layered architecture (selectors use dynamic SOQL
+        with bind maps and explicit AccessLevel, which PMD's CRUD rule cannot see).
+    </description>
+
+    <!-- Security -->
+    <rule ref="category/apex/security.xml">
+        <!-- Selectors/UoW enforce CRUD/FLS via AccessLevel.USER_MODE; PMD cannot detect it. -->
+        <exclude name="ApexCRUDViolation" />
+    </rule>
+
+    <!-- Performance: no SOQL/DML in loops, etc. -->
+    <rule ref="category/apex/performance.xml">
+        <!-- Debug statements are guarded by Logger and LoggingLevel. -->
+        <exclude name="AvoidDebugStatements" />
+    </rule>
+
+    <!-- Error prone -->
+    <rule ref="category/apex/errorprone.xml" />
+
+    <!-- Best practices -->
+    <rule ref="category/apex/bestpractices.xml">
+        <!-- Test helper assertions are wrapped in methods with descriptive names. -->
+        <exclude name="ApexUnitTestClassShouldHaveAsserts" />
+        <!-- runAs is used where sharing/permissions matter (LoanSimulatorControllerTest),
+             not as ceremony in pure-logic tests. -->
+        <exclude name="ApexUnitTestClassShouldHaveRunAs" />
+    </rule>
+    <rule
+    ref="category/apex/bestpractices.xml/ApexUnitTestClassShouldHaveAsserts"
+  >
+        <properties>
+            <property
+        name="additionalAssertMethodPattern"
+        value="Assert\.\w+"
+      />
+        </properties>
+    </rule>
+
+    <!-- Code style -->
+    <rule ref="category/apex/codestyle.xml">
+        <exclude name="FieldNamingConventions" />
+        <exclude name="FieldDeclarationsShouldBeAtStart" />
+    </rule>
+
+    <!-- Design: keep methods and classes small -->
+    <rule ref="category/apex/design.xml/CognitiveComplexity">
+        <properties>
+            <property name="classReportLevel" value="60" />
+            <property name="methodReportLevel" value="20" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/CyclomaticComplexity">
+        <properties>
+            <property name="methodReportLevel" value="15" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/AvoidDeeplyNestedIfStmts" />
+    <rule ref="category/apex/design.xml/ExcessiveParameterList">
+        <properties>
+            <property name="minimum" value="6" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/UnusedMethod" />
+
+    <!-- Documentation on public API -->
+    <rule ref="category/apex/documentation.xml/ApexDoc">
+        <properties>
+            <property name="reportPrivate" value="false" />
+            <property name="reportProtected" value="false" />
+            <property name="reportMissingDescription" value="false" />
+        </properties>
+    </rule>
+</ruleset>

@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: Lint, format and LWC Jest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ESLint (LWC)
+        run: npm run lint
+      - name: Prettier (Apex, LWC, metadata)
+        run: npm run prettier:verify
+      - name: LWC Jest with coverage thresholds
+        run: npm run test:unit:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lwc-coverage
+          path: coverage/
+
+  pmd:
+    name: PMD (Apex static analysis)
+    runs-on: ubuntu-latest
+    env:
+      PMD_VERSION: 7.8.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install PMD
+        run: |
+          curl -sSL -o pmd.zip "https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-dist-${PMD_VERSION}-bin.zip"
+          unzip -q pmd.zip
+      - name: Run PMD
+        run: ./pmd-bin-${PMD_VERSION}/bin/pmd check --dir force-app --rulesets pmd/apex-ruleset.xml --format text --no-cache --no-progress
+
+  validate-deploy:
+    name: Validate deploy against an org (optional)
+    # Disabled by default. To enable: add the repository variable ENABLE_ORG_VALIDATION=true
+    # and the secret SFDX_AUTH_URL (output of `sf org display --verbose --target-org <alias>`).
+    if: ${{ vars.ENABLE_ORG_VALIDATION == 'true' }}
+    needs: [lint-and-test, pmd]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global @salesforce/cli
+      - name: Authenticate
+        run: |
+          echo "${{ secrets.SFDX_AUTH_URL }}" > ./auth-url.txt
+          sf org login sfdx-url --sfdx-url-file ./auth-url.txt --alias ci-org
+          rm ./auth-url.txt
+      - name: Check-only deploy with local tests
+        run: sf project deploy validate --source-dir force-app --target-org ci-org --test-level RunLocalTests --wait 30
