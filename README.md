@@ -1,12 +1,12 @@
 # Credit Origination on Salesforce: a senior developer reference implementation
 
-![CI](https://github.com/YOUR-GITHUB-USER/salesforce-credit-origination/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Kaiorbm/salesforce-credit-origination/actions/workflows/ci.yml/badge.svg)
 
 A small but complete **loan origination product** built on the Salesforce Platform: customers apply for credit, an instant policy pre-approval runs, a credit bureau is queried asynchronously, decisions are recorded, and disbursed loans get an amortization schedule that is monitored nightly for overdue installments.
 
 It is written the way I build production systems: a layered Apex architecture, a trigger framework, secure-by-default data access, resilient integrations, tested LWC, and CI with static analysis.
 
-> **Author:** YOUR NAME · [GitHub](https://github.com/YOUR-GITHUB-USER) · [LinkedIn](https://www.linkedin.com/in/YOUR-LINKEDIN/)
+> **Author:** Kaio Rodrigues · [GitHub](https://github.com/Kaiorbm) · [LinkedIn](https://www.linkedin.com/in/kaiorbm/)
 > Senior Salesforce Developer since 2013 · 12x Salesforce Certified
 > All code is original and generic, written for this portfolio. It contains no client code or data.
 
