@@ -1,0 +1,132 @@
+<template>
+  <lightning-card title="Loan Simulator" icon-name="custom:custom40">
+    <div class="slds-var-p-horizontal_medium">
+      <template lwc:if={isLoading}>
+        <lightning-spinner
+          alternative-text="Loading simulation parameters"
+          size="small"
+        ></lightning-spinner>
+      </template>
+
+      <template lwc:if={errorMessage}>
+        <div
+          class="slds-notify slds-notify_alert slds-alert_error slds-var-m-bottom_small"
+          role="alert"
+          data-id="error"
+        >
+          <span class="slds-assistive-text">Error</span>
+          <h2>{errorMessage}</h2>
+        </div>
+      </template>
+
+      <div class="slds-grid slds-wrap slds-gutters_small">
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4">
+          <lightning-input
+            type="number"
+            label="Amount"
+            name="amount"
+            data-id="amount"
+            formatter="currency"
+            step="0.01"
+            min={params.minAmount}
+            max={params.maxAmount}
+            value={amount}
+            required
+            message-when-range-overflow="Amount is above the product limit."
+            message-when-range-underflow="Amount is below the product minimum."
+            onchange={handleChange}
+          ></lightning-input>
+        </div>
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4">
+          <lightning-input
+            type="number"
+            label="Term (months)"
+            name="termMonths"
+            data-id="termMonths"
+            step="1"
+            min={params.minTermMonths}
+            max={params.maxTermMonths}
+            value={termMonths}
+            required
+            onchange={handleChange}
+          ></lightning-input>
+        </div>
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4">
+          <lightning-input
+            type="number"
+            label="Monthly rate (%)"
+            name="monthlyRate"
+            data-id="monthlyRate"
+            step="0.0001"
+            min="0"
+            value={monthlyRate}
+            required
+            onchange={handleChange}
+          ></lightning-input>
+        </div>
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4">
+          <lightning-radio-group
+            label="Amortization method"
+            name="method"
+            data-id="method"
+            options={methodOptions}
+            value={method}
+            type="button"
+            onchange={handleChange}
+          ></lightning-radio-group>
+        </div>
+      </div>
+
+      <template lwc:if={hasSchedule}>
+        <div
+          class="slds-var-m-top_medium summary"
+          aria-live="polite"
+          data-id="summary"
+        >
+          <p>
+            First installment:
+            <strong
+              ><lightning-formatted-number
+                value={firstPayment}
+                format-style="currency"
+              ></lightning-formatted-number
+            ></strong>
+            &middot; Total interest:
+            <strong
+              ><lightning-formatted-number
+                value={schedule.totalInterest}
+                format-style="currency"
+              ></lightning-formatted-number
+            ></strong>
+            &middot; Total paid:
+            <strong
+              ><lightning-formatted-number
+                value={schedule.totalPaid}
+                format-style="currency"
+              ></lightning-formatted-number
+            ></strong>
+          </p>
+        </div>
+        <div class="slds-var-m-top_small schedule">
+          <lightning-datatable
+            key-field="installmentNumber"
+            data={schedule.rows}
+            columns={columns}
+            hide-checkbox-column
+            aria-label="Amortization schedule"
+          ></lightning-datatable>
+        </div>
+      </template>
+    </div>
+
+    <div slot="footer">
+      <lightning-button
+        variant="brand"
+        label="Save as Draft Application"
+        onclick={handleSave}
+        disabled={isSaveDisabled}
+        data-id="save"
+      ></lightning-button>
+    </div>
+  </lightning-card>
+</template>
