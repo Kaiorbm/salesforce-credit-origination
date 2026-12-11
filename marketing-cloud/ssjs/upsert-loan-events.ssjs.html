@@ -1,0 +1,56 @@
+<script runat="server">
+  /*
+   * SSJS CloudPage / Script Activity: upserts loan status events received as JSON
+   * (e.g. from a Salesforce platform event relay) into a Data Extension.
+   * Standalone snippet. Expects POST body: { "events": [ { "subscriberKey", "applicationNumber", "status", "eventDate" } ] }
+   */
+  Platform.Load("core", "1.1.1");
+
+  var DE_KEY = "Loan_Status_Events";
+  var MAX_EVENTS = 500;
+  var response = { processed: 0, failed: 0, errors: [] };
+
+  function isValid(evt) {
+    return evt && evt.subscriberKey && evt.applicationNumber && evt.status;
+  }
+
+  try {
+    var body = Platform.Function.ParseJSON(Platform.Request.GetPostData());
+    var events = (body && body.events) || [];
+    if (events.length > MAX_EVENTS) {
+      throw "Too many events in one request: " + events.length;
+    }
+    var de = DataExtension.Init(DE_KEY);
+
+    for (var i = 0; i < events.length; i++) {
+      var evt = events[i];
+      if (!isValid(evt)) {
+        response.failed++;
+        response.errors.push("Invalid event at index " + i);
+        continue;
+      }
+      try {
+        de.Rows.Add({
+          SubscriberKey: evt.subscriberKey,
+          ApplicationNumber: evt.applicationNumber,
+          Status: evt.status,
+          EventDate: evt.eventDate || Platform.Function.Now()
+        });
+        response.processed++;
+      } catch (rowError) {
+        // Primary key conflict -> update instead (upsert semantics)
+        de.Rows.Update(
+          { Status: evt.status, EventDate: evt.eventDate || Platform.Function.Now() },
+          ["SubscriberKey", "ApplicationNumber"],
+          [evt.subscriberKey, evt.applicationNumber]
+        );
+        response.processed++;
+      }
+    }
+  } catch (e) {
+    response.errors.push(String(e));
+    Platform.Response.SetResponseHeader("Status", "400");
+  }
+
+  Write(Stringify(response));
+</script>

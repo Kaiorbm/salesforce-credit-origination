@@ -1,0 +1,72 @@
+%%[
+/* ------------------------------------------------------------------
+   Loan pre-approval email - personalization block (AMPscript)
+   Standalone snippet. Sendable DE: Loan_Offer_Sendable
+   Fields: SubscriberKey, FirstName, Locale, PreApprovedAmount,
+           EstimatedInstallment, TermMonths, OfferExpiresOn, ApplicationNumber
+   ------------------------------------------------------------------ */
+VAR @firstName, @locale, @amount, @installment, @term, @expiresOn,
+    @appNumber, @greeting, @ctaUrl, @segment, @rows, @row
+
+SET @firstName   = ProperCase(AttributeValue("FirstName"))
+SET @locale      = IIF(Empty(AttributeValue("Locale")), "en-US", AttributeValue("Locale"))
+SET @amount      = AttributeValue("PreApprovedAmount")
+SET @installment = AttributeValue("EstimatedInstallment")
+SET @term        = AttributeValue("TermMonths")
+SET @expiresOn   = AttributeValue("OfferExpiresOn")
+SET @appNumber   = AttributeValue("ApplicationNumber")
+
+/* Fallbacks: never render an empty greeting */
+IF Empty(@firstName) THEN
+  SET @greeting = "Hello"
+ELSE
+  SET @greeting = Concat("Hello, ", @firstName)
+ENDIF
+
+/* Suppress the offer block if it already expired (send-time check) */
+IF NOT Empty(@expiresOn) AND DateDiff(Now(), @expiresOn, "D") < 0 THEN
+  RaiseError("Offer expired for subscriber", true)
+ENDIF
+
+/* Segment lookup from a reference DE (risk-based copy) */
+SET @segment = Lookup("Customer_Segments", "Segment", "SubscriberKey", _subscriberkey)
+IF Empty(@segment) THEN SET @segment = "standard" ENDIF
+
+/* Tracked, encoded CTA with UTM parameters */
+SET @ctaUrl = RedirectTo(Concat(
+  "https://www.example-bank.com/loans/accept?app=", URLEncode(@appNumber, 1, 1),
+  "&utm_source=sfmc&utm_medium=email&utm_campaign=preapproval_", @segment
+))
+]%%
+<!DOCTYPE html>
+<html lang="en">
+  <body>
+    <h1>%%=v(@greeting)=%%</h1>
+    <p>
+      Good news: you are pre-approved for
+      <strong>%%=FormatCurrency(@amount, @locale)=%%</strong>
+      in %%=v(@term)=%% monthly installments of about
+      <strong>%%=FormatCurrency(@installment, @locale)=%%</strong>.
+    </p>
+    %%[ IF @segment == "premium" THEN ]%%
+      <p>As a premium customer, your rate is locked for 30 days.</p>
+    %%[ ENDIF ]%%
+    <p>Offer valid until %%=FormatDate(@expiresOn, "LONG", "", @locale)=%%.</p>
+
+    %%[ /* Last 3 interactions from a related DE */
+      SET @rows = LookupOrderedRows("Loan_Touchpoints", 3, "EventDate DESC", "SubscriberKey", _subscriberkey)
+      IF RowCount(@rows) > 0 THEN ]%%
+      <ul>
+      %%[ FOR @i = 1 TO RowCount(@rows) DO
+            SET @row = Row(@rows, @i) ]%%
+        <li>%%=Field(@row, "EventName")=%% - %%=FormatDate(Field(@row, "EventDate"), "short")=%%</li>
+      %%[ NEXT @i ]%%
+      </ul>
+    %%[ ENDIF ]%%
+
+    <a href="%%=v(@ctaUrl)=%%" alias="Accept offer CTA">Review my offer</a>
+    <p style="font-size: 12px">
+      Pre-approval is subject to final credit analysis. <a href="%%unsub_center_url%%" alias="Unsubscribe">Unsubscribe</a>
+    </p>
+  </body>
+</html>
